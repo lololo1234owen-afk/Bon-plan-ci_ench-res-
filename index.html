@@ -15,6 +15,38 @@
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_64DQb3gUjpVV2ck7xzSA8A_f_4Oku45";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 &lt;/script&gt;
+<script>
+  const ADMIN_EMAIL = "lolo1234@gmail.com";
+  const ADMIN_SECTION_ID = "admin-section";
+
+  function mettreAJourAccesAdmin(session) {
+    const zoneAdmin = document.getElementById(ADMIN_SECTION_ID);
+    const estAdmin = Boolean(session && session.user && session.user.email === ADMIN_EMAIL);
+
+    if (zoneAdmin) {
+      zoneAdmin.style.display = estAdmin ? "block" : "none";
+    }
+  }
+
+  // Cache la zone admin immédiatement au chargement en attendant la vérification
+  mettreAJourAccesAdmin(null);
+
+  // Vérifie la session actuelle
+  supabaseClient.auth.getSession().then(({ data }) => {
+    mettreAJourAccesAdmin(data.session);
+  });
+
+  // Suit les connexions / déconnexions en direct
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    mettreAJourAccesAdmin(session);
+  });
+
+  // Fonction réutilisable si ton bouton de connexion appelle une fonction de déconnexion
+  async function deconnexionAdmin() {
+    await supabaseClient.auth.signOut();
+    mettreAJourAccesAdmin(null);
+  }
+</script>
 
   <body>
     <div id="root"></div>
